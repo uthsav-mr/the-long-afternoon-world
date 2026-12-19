@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>The Long Afternoon · RarePark</title>
+<style>
+:root{--ivory:#fff8e4;--dark:#313521;--paper:#f4edd9;--margin:clamp(18px,3.5vw,50px);color:var(--ivory);font:15px GardenSans,Arial,sans-serif;background:#252514}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body,h1,h2,p{margin:0}
+body{height:100dvh;width:100vw;overflow:hidden;user-select:none;overscroll-behavior:none}
+button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;touch-action:manipulation}
+button:focus-visible,canvas:focus-visible{outline:2px solid #c87546;outline-offset:5px}
+[hidden]{display:none!important}
+svg{width:21px;height:21px;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;fill:none;stroke-width:1.5}
+#world,#shade,#veil,#cover,#hud,#intro{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#world{cursor:grab;display:block}
+#world:active{cursor:grabbing}
+#cover{background:center 54%/cover;filter:blur(14px) brightness(.62);transform:scale(1.1);transition:opacity .7s}
+.ready #cover{opacity:0;pointer-events:none}
+#shade{background:linear-gradient(180deg,#14140855,transparent 24%,transparent 48%,#19170a33 59%,#100f05ae);pointer-events:none;transition:opacity .9s}
+.playing #shade{opacity:0}
+#intro{transition:opacity .7s,visibility .7s}
+.playing #intro{visibility:hidden;opacity:0;pointer-events:none}
+.brand{position:absolute;top:var(--margin);left:var(--margin);display:flex;align-items:center;gap:11px;letter-spacing:.26em;text-transform:uppercase;font-size:12px}
+.brand svg{width:32px;height:32px;stroke-width:1.1}
+h1,h2,.serif{font:normal 500 38px/1.05 Garden,Georgia,serif;letter-spacing:-.035em}
+em{font-family:GardenItalic,Georgia,serif;font-style:normal}
+#title{position:absolute;bottom:max(8%,48px);left:5%;text-shadow:0 2px 15px #16180660}
+h1{font-size:clamp(50px,7.4vw,126px);line-height:.98}
+#enter,.pill{display:inline-flex;align-items:center;justify-content:center;border-radius:80px;gap:24px;border:1px solid #fff8e4b0;backdrop-filter:blur(12px);padding:14px 24px;background:#221f124d;font-size:15px;transition:background .25s,color .25s}
+#enter{margin-top:29px;padding:15px 25px 15px 28px;min-width:190px;gap:26px}
+#enter svg{transition:transform .35s}
+#enter:disabled{border:0;background:none;backdrop-filter:none;padding-left:0;justify-content:flex-start;cursor:wait}
+#enter:disabled svg{display:none}
+#sound{position:fixed;top:var(--margin);right:var(--margin)}
+.round{border-radius:50%;width:43px;height:43px;display:grid;place-items:center;background:#1d211963;backdrop-filter:blur(10px);border:1px solid #fefae644;transition:background .25s,color .25s}
+@media (hover:hover){.pill:hover,#enter:enabled:hover,.round:hover{color:var(--dark);background:var(--ivory)}
+#enter:hover svg{transform:translateX(4px)}
+.link:hover{opacity:.64}}
+#hud{pointer-events:none;transition:opacity .28s}
+#hud button,#stick{pointer-events:auto}
+nav{display:flex;gap:9px;position:absolute;top:var(--margin);right:calc(var(--margin) + 52px)}
+#place{position:absolute;left:var(--margin);top:var(--margin);font-size:clamp(26px,3.5vw,42px);text-shadow:0 1px 10px #161000;transition:opacity 1s}
+#guide,#actions,#keys,#toast{position:absolute;bottom:max(5%,28px);left:50%;transform:translateX(-50%);border-radius:36px;padding:12px 21px;font-size:14px;white-space:nowrap;background:#1d1c0fb3;backdrop-filter:blur(14px)}
+#guide{display:flex;align-items:center;gap:12px;transition:opacity .75s;font-size:13px}
+#guide span+span{border-left:1px solid #fdf8cf60;padding-left:12px}
+kbd{font:12px GardenSans,Arial,sans-serif;border:1px solid #fffae495;background:#edead918;border-radius:6px;padding:2px 6px;margin-right:5px;display:inline-block}
+#actions{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;padding:0;max-width:96vw;width:max-content;background:none;backdrop-filter:none}#prompt,#pet{background:#1d1c0fb3;backdrop-filter:blur(14px);border-radius:30px;border:1px solid #fff9df5e;font-size:15px;padding:11px 19px}
+#prompt:hover,#pet:hover{background:#3b3a23}
+#toast{opacity:0;transition:opacity .45s;bottom:calc(5% + 66px);background:#19180596;font-size:13px;max-width:95vw;white-space:normal;width:max-content;text-align:center}
+#keys{display:flex;gap:5px;padding:6px 9px}
+#keys button{border-radius:50%;border:1px solid #fff5da55;width:37px;height:37px}
+#keys button:active,#keys .hit{background:#ffe4ae;color:#442b1d}
+#keys .leave{width:auto;border:none;padding:0 9px}
+#stick{display:none;position:absolute;bottom:max(38px,9%);left:6.5%;border:1px solid #fff5df99;border-radius:50%;width:100px;height:100px;background:#271f0a33;touch-action:none}
+#nub{display:block;width:42px;height:42px;border-radius:50%;background:#fffae6a8;margin:28px}
+#veil{background:#221d11;opacity:0;pointer-events:none;transition:opacity .31s}
+.dialog{position:fixed;inset:0;display:grid;place-items:center;background:#15180772;backdrop-filter:blur(9px);padding:12px}
+#panel{position:relative;background:var(--paper);color:var(--dark);border-radius:9px;box-shadow:0 20px 100px #1611054a;max-height:96dvh;max-width:min(96vw,720px);overflow:auto;overscroll-behavior:contain;width:fit-content;touch-action:pan-y;scrollbar-width:thin}
+#tabs{display:flex;gap:22px;align-items:center;border-bottom:1px solid #59503330;padding:12px 20px;position:sticky;top:0;background:var(--paper);z-index:2}
+#tabs button{font-size:14px;opacity:.68}
+#tabs .active{opacity:1;text-decoration:underline;text-underline-offset:6px}
+#close{margin-left:auto;width:35px;height:35px;display:grid;place-items:center}
+#map{width:min(86dvh,640px,94vw);display:block;touch-action:manipulation;cursor:pointer}
+.hint{font-size:13px;text-align:center;padding:4px 12px 19px}
+.sheet{padding:24px 30px;width:min(94vw,495px)}
+.sheet h2{margin:2px 0 15px}
+.sheet p{font-size:14px;line-height:1.58;margin:8px 0 20px}
+.row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid #51402227;gap:16px;font-size:14px}
+.row b{font-size:13px;font-weight:normal;text-align:right;color:#785439}
+.link{color:#8a4329;text-decoration:underline;text-underline-offset:4px;padding:7px 0}
+#album{padding:20px 25px;width:min(94vw,635px)}
+#prints{display:grid;gap:19px;grid-template-columns:repeat(3,1fr);margin:15px 0}
+.print{padding:7px 7px 12px;background:#fffbee;box-shadow:1px 3px 9px #33220419;font:500 21px/1.15 Garden,Georgia,serif}
+.print img,.blank{display:block;width:100%;aspect-ratio:1.12;object-fit:cover;margin-bottom:9px}
+.blank{background:#e3dcc5;display:grid;place-items:center;color:#74694d}
+.print:disabled{cursor:default;color:#706850}
+#viewer{padding:14px;text-align:center;width:min(94vw,670px)}
+#viewer img{display:block;max-height:62dvh;max-width:100%;margin:auto;border:6px solid #fffcf1;box-shadow:1px 4px 10px #472c161c}
+#caption{padding:14px 0 6px;font-size:30px}
+#paging{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px auto}
+#paging button{padding:5px 18px}
+#inviteLink{width:100%;border:none;padding:9px;background:#e8dfc4;color:var(--dark);font:13px GardenSans,sans-serif}
+@media (pointer:coarse){#stick{display:block}kbd{display:none}#guide,#actions,#keys{bottom:24px}#guide{font-size:12px}#stick{bottom:108px;width:88px;height:88px}#nub{margin:22px}}
+@media(max-width:650px){#title{bottom:8%;left:7%}h1{font-size:clamp(57px,13.4vw,80px);max-width:88vw}h1 em{display:block}#place{max-width:38%;font-size:25px;line-height:.95;top:calc(var(--margin) + 3px)}.round{width:37px;height:37px}nav{gap:6px;right:calc(var(--margin) + 43px)}#tabs{gap:14px;padding:10px 14px}#album{padding:13px}#prints{gap:10px;grid-template-columns:repeat(2,1fr)}.print{font-size:19px}.sheet{padding:16px 20px}#guide span:nth-child(n+3){display:none}#keys{gap:3px}#keys button:not(.leave){width:clamp(25px,8.1vw,32px);height:clamp(25px,8.1vw,32px)}#keys .leave{padding:0 5px;font-size:12px}}
+@media(max-height:530px){#title{bottom:7%}h1{font-size:54px}#enter{margin-top:14px;padding:10px 20px}.brand{top:15px}#stick{bottom:10%}#map{width:min(83dvh,94vw)}}
+
+#tools{display:flex;gap:9px;position:absolute;bottom:max(5%,28px);left:var(--margin)}
+#tools button[aria-pressed=true]{background:var(--paper);color:var(--dark)}
+#map{width:min(81dvh,661px,94vw)}
+#mapPage .hint{padding:0 5px 10px}
+#familiar{display:flex;justify-content:center;gap:24px;margin:-9px 0 9px;font-size:13px}
+#familiar button{max-width:55%;overflow-wrap:anywhere}
+#hud,#sound{transition:opacity 1s}
+.still #hud,.still #sound{opacity:0;transition:opacity 2s}
+.still #world{cursor:none}
+.still #sound,.still #hud button{pointer-events:none}
+#pet{max-width:75vw;overflow:hidden;text-overflow:ellipsis}
+#wild{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;padding:0 12px 17px}
+#wild button{font-size:14px;border-radius:20px;padding:8px 15px;color:#5d4527;border:1px solid #86442155}
+#wild button:hover,.primary:hover{color:var(--ivory);background:#825730}
+.spread{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.primary{color:var(--ivory);background:#454c2e;padding:12px 18px;border-radius:30px;font-size:14px}
+.primary:disabled{opacity:.5;cursor:default}
+#mix .row{padding:6px 0}#mix input{width:52%;accent-color:#79543a}
+#dragStyle,#deerName{font:inherit;color:var(--dark);background:transparent;padding:6px;border:1px solid #59432745;border-radius:4px}
+#deerName{user-select:text;width:min(60%,260px);font-size:16px;padding:9px}
+.cap{display:block;color:#915037;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:3px 0 18px}
+#cafe h2,#bag h2{font-size:46px;margin-bottom:9px}
+#stock,#provisions{margin:16px auto 20px}
+#stock .row,#provisions .row{font:23px/1.1 Garden,Georgia,serif;padding:12px 0;cursor:pointer}
+#provisions .link{padding:0;font:14px GardenSans,sans-serif}
+#stock input{accent-color:#525c37;width:19px;height:19px;margin:0}
+#stock svg,#provisions svg{width:33px;height:32px;color:#954d2b;stroke-width:1.12}
+#stock span,#provisions span{margin-right:auto}
+#toGrass{margin-top:10px}
+#keys:not([hidden]) ~ #stick{visibility:hidden}
+@media(max-width:880px),(pointer:coarse){#tools{flex-direction:column;gap:7px;left:auto;right:var(--margin);bottom:max(21%,110px)}#guide span:nth-child(n+3){display:none}#toast{max-width:70vw}#pet,#prompt{font-size:13px;padding:11px 12px}#place{max-width:40vw}}
+@media(max-width:560px){#tabs{gap:12px;padding:7px 12px}#tabs button{font-size:13px}#wild{gap:5px}#wild button{font-size:13px;padding:7px 10px}.spread h2{font-size:28px}#map{width:94vw}#toast{bottom:24%}#tools{bottom:30%}#stock .row,#provisions .row{font-size:21px}#mix .row{padding:10px 0}}
+@media(max-height:510px){#tools{bottom:26%;right:var(--margin);left:auto;flex-direction:column}#map{width:min(94vw,82dvh)}}
+</style></head>
+<body>
+<canvas id="world" aria-label="RarePark"></canvas>
+<div id="cover"></div><div id="shade"></div>
+<section id="intro">
+<div class="brand"><svg viewBox="0 0 32 32" id="flower" aria-hidden="true"></svg>RarePark</div>
+<div id="title"><h1>The Long <em>Afternoon</em></h1><button id="enter" disabled><span>Opening the garden…</span><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></div>
+</section>
+<section id="hud" hidden>
+  <div id="place" class="serif"></div>
+  <nav>
+    <button class="round" id="atlas" title="Map (M)" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg></button>
+    <button class="round" id="book" title="Photo album (J)" aria-label="Photo album"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M5 17h15M8 7h1m2 0h5M8 21v-4"/></svg></button>
+    <button class="round" id="menu" title="Controls and sound (Esc)" aria-label="Controls and sound"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button>
+  </nav>
+  <div id="tools">
+    <button class="round" id="person" title="Show your character (C)" aria-label="Show your character"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.7"/><path d="M5 21v-2a7 6 0 0 1 14 0v2z"/></svg></button>
+    <button class="round" id="pack" title="Picnic bag (B)" aria-label="Picnic bag"><svg viewBox="0 0 24 24"><path d="M3 10h18l-2 10H5zM6 10l4-7m8 7-4-7M4 14h16m-11-1v4m6-4v4"/></svg></button>
+    <button class="round" id="snap" title="Keep a moment (K)" aria-label="Keep a moment"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 012 2v9a2 2 0 01-2 2H4a2 2 0 01-2-2V9a2 2 0 012-2"/><circle cx="12" cy="13" r="4"/></svg></button>
+  </div>
+  <div id="guide"></div><div id="toast" role="status"></div>
+  <div id="actions"><button id="prompt" hidden></button><button id="pet" hidden></button></div><div id="keys" hidden></div>
+  <div id="stick"><i id="nub"></i></div>
+</section>
+<button id="sound" class="round" title="Sound (V)" aria-label="Sound"></button>
+<div id="veil"></div>
+<div id="dialog" class="dialog" role="dialog" aria-label="Garden guide" aria-modal="true" hidden>
+ <div id="panel">
+  <div id="tabs"><button data-page="mapPage">Map</button><button data-page="album">Album</button><button data-page="bag">Picnic</button><button data-page="controls">Controls</button><button hidden data-page="friends">Friends</button><button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg></button></div>
+  <section id="mapPage"><canvas id="map" width="1200" height="1000" aria-label="Garden map"></canvas><p class="hint">Choose a place on the map or visit an animal.</p><div id="wild"></div><div id="familiar" hidden><button class="link" id="callDeer"></button><button class="link" id="rename">Change name</button></div></section>
+  <section id="album"><div class="spread"><h2>Garden prints</h2><button data-page="moments" class="link">My moments</button></div><div id="prints"></div><p class="hint" id="albumHint"></p></section>
+  <section id="viewer"><img alt="" id="photo"><h2 id="caption"></h2><div id="paging"><button aria-label="Previous print" id="prev">←</button><span id="count"></span><button aria-label="Next print" id="next">→</button></div><button class="link" id="backToAlbum">All prints</button></section>
+  <section id="moments"></section>
+  <section class="sheet" id="cafe">
+    <span class="cap">Self-service &nbsp; · &nbsp; Open all afternoon</span>
+    <h2>Picnic <em>Café</em></h2>
+    <p>In RarePark, everything is free. Pick something to take with you.</p>
+    <div id="stock"></div>
+    <div class="spread"><button class="link" id="all">Select all</button><button class="primary" id="checkout">Pack my bag</button></div>
+  </section>
+  <section class="sheet" id="bag"><h2>Your <em>picnic</em></h2>
+    <p id="bagInfo"></p><div id="provisions"></div>
+    <div class="spread"><button class="link" id="toCafe">Visit the café</button><button class="primary" id="lay">Lay out picnic</button></div>
+    <button class="link" id="toGrass">Find a spot by the lake</button>
+  </section>
+  <section class="sheet" id="nameDeer">
+    <h2>The roe <em>deer</em></h2><p id="deerIntro">Give this deer a name to remember it by. Sit quietly by the lake and it may come over.</p>
+    <form id="giveName" class="spread"><input required autocomplete="off" maxlength="20" aria-label="Deer name" id="deerName" placeholder="A name"><button type="submit" class="primary">Remember</button></form>
+  </section>
+  <section class="sheet" id="controls">
+   <h2>Sound <em>&amp; play</em></h2>
+   <div id="mix"></div>
+   <div class="row"><label for="dragStyle">Drag direction</label><select id="dragStyle"><option value="grab">Move scenery</option><option value="look">Turn camera</option></select></div>
+   <div class="row"><button class="link" id="toggleView">Show character</button><button class="link" id="hideTools">Hide controls</button></div>
+   <div id="bindings"></div>
+   <div class="row"><button class="link" id="save">Save a photo</button><button class="link" id="fullscreen">Full screen</button></div>
+   <div class="row"><button class="link" id="motion">Reduce motion</button><button class="link" id="home">Return to entrance</button></div>
+  </section>
+  <section class="sheet" id="friends"><h2>Walk together</h2><div id="group"></div></section>
+ </div>
+</div>
+<script>/* DATA */</script>
+<script>/* CODE */</script>
+<!--
+/* CREDITS */
+-->
+</body></html>

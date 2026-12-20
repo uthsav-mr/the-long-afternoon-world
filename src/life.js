@@ -75,7 +75,8 @@ export function life({scene,camera,time},world,sites){
   })
   scene.add(wings,bodies)
   const bellTimes=Array(6).fill(-40)
-  let rose=-40,meadow=-40,grove=-40
+  let meadow=-40,grove=-40
+  petals.count=16
   const guests=new Map()
   function nameplate(name){
     const c=document.createElement('canvas')
@@ -123,8 +124,8 @@ export function life({scene,camera,time},world,sites){
     }
     world.bulbs.forEach((o,i)=>lights.set(110+i,o.position.x,o.position.y,o.position.z,328,.46+.08*sin(t+i)+wake*.35))
     company(t);lights.update()
-    petalData.forEach(([dx,dz,k,s],i)=>{
-      const age=i<16?(t*s*.169+k)%1:(t-rose-k*1.7)*s*.204
+    for(let i=0;i<petals.count;i++){
+      const [dx,dz,k,s]=petalData[i],age=(t*s*.169+k)%1
       if(age<0||age>=1){
         pivot.scale.setScalar(0)
       }else{
@@ -136,7 +137,7 @@ export function life({scene,camera,time},world,sites){
         pivot.scale.set(.04*size,.006*size,.026*size)
       }
       pivot.updateMatrix();petals.setMatrixAt(i,pivot.matrix)
-    })
+    }
     petals.instanceMatrix.needsUpdate=true
     const flock=clamp((t-meadow)*.43)*clamp((18-t+meadow)*.166)
     flutter.forEach(([x,z,k,p],i)=>{
@@ -166,5 +167,5 @@ export function life({scene,camera,time},world,sites){
       b.rotation.z=.023*sin(t*1.11+i*.25)+.39*sin(age*5.2)*Math.exp(-age*.93)
     })
   }
-  return {update,petals(){rose=time.value},butterflies(){meadow=time.value},glow(){grove=time.value},strike(i){bellTimes[i]=time.value}}
+  return {update,butterflies(){meadow=time.value},glow(){grove=time.value},strike(i){bellTimes[i]=time.value}}
 }

@@ -75,7 +75,17 @@ export function kiosk(T, textures, put, ground) {
   }))
   plaque.emissiveMap=plaque.map
   plaque.emissive.setRGB(.18,.18,.18)
-  const place=(g,m,x,y,z,rx=0,ry=0,rz=0)=>put(g,m,x+9,ground+y,z+16,rx,ry,rz)
+  const display=new T.Group()
+  display.position.set(9,ground,16)
+  let loose=false
+  function place(g,m,x,y,z,rx=0,ry=0,rz=0){
+    if(!loose)return put(g,m,x+9,ground+y,z+16,rx,ry,rz)
+    const piece=new T.Mesh(g,m)
+    piece.position.set(x,y,z)
+    piece.rotation.set(rx,ry,rz)
+    piece.receiveShadow=true
+    display.add(piece)
+  }
   const board=(m,x,y,z,w,h,d,rx,ry,rz)=>place(new T.BoxGeometry(w,h,d),m,x,y,z,rx,ry,rz)
   function oval(m,x,y,z,w,h,d,rx=0,ry=0,rz=0) {
     place(new T.SphereGeometry(1,12,8).scale(w,h,d),m,x,y,z,rx,ry,rz)
@@ -186,6 +196,7 @@ export function kiosk(T, textures, put, ground) {
       oval(score,x-h*Math.sin(a),y+h*Math.cos(a),z+.064-h*.24,.046,.008,.006,0,0,a+.46)
     }
   }
+  loose=true
   basket(-1.063,.974,.34,1.21)
   bread(-1.16,1.318,.331,.385)
   bread(-1.015,1.274,.39,.04)
@@ -199,6 +210,7 @@ export function kiosk(T, textures, put, ground) {
     oval(j%3?lemon:orange,x,y,z,.061,.052,.053,0,a,.33)
     if(j%3===0)oval(leaf,x+.023,y+.051,z,.041,.011,.018,0,a,.34)
   }
+  loose=false
   basket(-1.057,1.45,-.49,.89)
   basket(-.509,1.45,-.49,.89)
   blankets(.071,1.45,-.49,4)
@@ -206,4 +218,5 @@ export function kiosk(T, textures, put, ground) {
   for(let j=0;j<6;j++)bottle(.542+j*.145,1.45,-.504)
   for(let j=0;j<5;j++)bottle(-1.20+j*.145,1.89,-.482)
   basket(.162,1.89,-.49,.91)
+  return display
 }

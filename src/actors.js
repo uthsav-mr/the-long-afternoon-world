@@ -195,7 +195,7 @@ export async function createActors(T,scene,world){
       root.position.set(x,y+.004,z)
       root.rotation.set(species==='hiker'?0:pitch,yaw,0,'YXZ')
     }
-    return {animate,pose}
+    return {animate,pose,root,stroke:pet?.stroke,mouth:pet?.mouth}
   }
 
   // The animals have home ranges, not fixed poses. Individual pauses, turns
@@ -250,7 +250,7 @@ export async function createActors(T,scene,world){
       if(following)a.gaze=clock+.72
       return following?'The dog wags his tail and falls in beside you.':'The dog will wait here for you.'
     }
-    if(a===cat)return 'The cat tips her chin up for a scratch.'
+    if(a===cat){a.rig.stroke(.6);return 'The cat tips her chin up for a scratch.'}
     if(a.species==='hare')return 'Two ears turn towards you.'
     if(a.species==='fox')return 'The fox pauses to catch your scent.'
     return 'The deer looks up and listens.'
@@ -289,6 +289,7 @@ export async function createActors(T,scene,world){
   }
   function move(a,dt){
     const d=distance(visitor,a),species=a.species
+    if(a.fetching)return
     const close=d<(species==='hare'?1.85:species==='cat'?2.2:2.65)
     const companion=a===dog&&following
     if(a===deer&&clock<callUntil&&!seat&&d<2.63){

@@ -59,13 +59,14 @@ export async function createView(canvas) {
   const postCamera=new T.OrthographicCamera(-1,1,1,-1,0,1)
   const post=new T.Scene()
   const res={value:new T.Vector2(1,1)},focus={value:0}
+  const closeFocus={value:0}
   const film=new T.ShaderMaterial({
-    uniforms:{image:{value:target.texture},depth:{value:target.depthTexture},time,res,focus},
+    uniforms:{image:{value:target.texture},depth:{value:target.depthTexture},time,res,focus,closeFocus},
     vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
     fragmentShader:`varying vec2 v;
     uniform sampler2D image,depth;
     uniform vec2 res;
-    uniform float time,focus;
+    uniform float time,focus,closeFocus;
     float grain(vec2 p) {
       vec3 f=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
       f+=dot(f,f.yzx+33.33);
@@ -75,7 +76,7 @@ export async function createView(canvas) {
       vec2 off=v-.5;
       float vignette=1.-.58*dot(off,off);
       float dist=.045/(1.00025-texture2D(depth,v).r);
-      float radius=.79+(1.-smoothstep(.13,1.75,dist))*6.+focus*smoothstep(4.,23.,dist)*4.;
+      float radius=.79+(1.-closeFocus)*(1.-smoothstep(.13,1.75,dist))*6.+focus*smoothstep(4.,23.,dist)*4.;
       vec2 pixel=1./res;
       vec3 base=texture2D(image,v).rgb;
       vec3 blur=vec3(0.), glow=vec3(0.);
@@ -149,5 +150,5 @@ export async function createView(canvas) {
     renderer.setRenderTarget(null)
     renderer.render(post,postCamera)
   }
-  return {renderer,scene,camera,walkingShadows,render,resize,textures,time,breeze,focus,mobile}
+  return {renderer,scene,camera,walkingShadows,render,resize,textures,time,breeze,focus,closeFocus,mobile}
 }

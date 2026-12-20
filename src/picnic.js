@@ -315,5 +315,25 @@ export function makePicnic(T, scene, textures) {
   function clear() {
     spread.removeFromParent()
   }
-  return { place, clear }
+  const ray=new T.Raycaster()
+  function pick(x,y,camera){
+    ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},camera)
+    const hit=ray.intersectObjects(spread.children,true).find(h=>h.object.material!==shade)
+    let item=hit?.object
+    while(item?.parent&&item.parent!==spread)item=item.parent
+    return item?.name
+  }
+  function copy(id){
+    const copy=items.get(id).group.clone()
+    copy.position.set(0,0,0)
+    copy.rotation.set(0,0,0)
+    for(const part of copy.children)part.castShadow=false
+    return copy
+  }
+  function include(name,group,x,z){
+    group.name=name
+    group.position.set(x,0,z)
+    items.set(name,{group,x,z,yaw:0})
+  }
+  return { place, clear, pick, copy, include }
 }

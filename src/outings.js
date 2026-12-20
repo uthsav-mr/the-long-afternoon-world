@@ -6,41 +6,20 @@ const wares=[
  ['basket','Willow basket','M3 10h18l-2 10H5zM6 10C8 1 16 1 18 10M4 14h16m-11 0v4m6-4v4'],
  ['lemonade','Fresh lemonade','M5 7h12l-2 14H7zM6 12h10M11 13l2-9 4-2M7 7a4 4 0 1 0-1 3M15 8l5 1q3 6-4 6','Pour a glass'],
  ['bread','Crusty bread','M4 18C0 14 5 8 12 5S23 7 20 12 8 23 4 18ZM7 8q4-1 5 4m0-7q4 0 5 4M4 12q3-1 4 3','Break bread'],
- ['fruit','Orchard fruit','M12 9C1 2 1 20 10 21l2-1 2 1C23 20 23 2 12 9ZM12 9Q12 4 9 3M12 7Q12 2 19 3 17 7 12 7Z','Have some fruit']
+ ['fruit','Orchard fruit','M12 9C1 2 1 20 10 21l2-1 2 1C23 20 23 2 12 9ZM12 9Q12 4 9 3M12 7Q12 2 19 3 17 7 12 7Z','Have some fruit'],
+ ['coffee','Coffee','M4 8h13v6a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 10h2a3 3 0 0 1 0 6h-2M8 5Q6 4 8 2m4 3q-2-1 0-3','Sip']
 ]
-export function outings(T,{view,world,plants,player,sites,travel,notice,closePanel,openPanel,free,rest}){
+export function outings(T,{view,world,plants,player,sites,travel,notice,closePanel,free,rest,notes,taste}){
  const spread=makePicnic(T,view.scene,view.textures)
  let spot=null
  const bag=new Set()
- const stock=new Map()
+ const portions={}
+ let flavour='black'
  function row(tag,name,art){
    const el=document.createElement(tag)
    el.className='row'
    el.innerHTML='<svg viewBox="0 0 24 24"><path d="'+art+'"/></svg><span>'+name+'</span>'
    return el
- }
- for(const [id,name,art] of wares){
-   const el=row('label',name,art)
-   const cb=document.createElement('input')
-   cb.type='checkbox'
-   cb.onchange=updateOrder
-   el.append(cb)
-   $('stock').append(el)
-   stock.set(id,cb)
- }
- function updateOrder(){
-   const count=Array.from(stock.values()).filter(c=>c.checked).length
-   $('checkout').disabled=!count
-   $('all').textContent=count===stock.size?'Clear selection':'Select all'
- }
- function order(){
-   for(const [id,cb] of stock)cb.checked=bag.has(id)||!bag.size
-   updateOrder()
- }
- $('all').onclick=()=>{
-   const check=Array.from(stock.values()).some(c=>!c.checked)
-   for(const cb of stock.values())cb.checked=check
-   updateOrder()
  }
  function putAway(){
    if(!spot)return
@@ -49,14 +28,16 @@ export function outings(T,{view,world,plants,player,sites,travel,notice,closePan
    spread.clear()
    view.renderer.shadowMap.needsUpdate=true
  }
- $('checkout').onclick=()=>{
+ function pack(selected,kind){
    putAway()
    bag.clear()
-   for(const [id,cb] of stock)if(cb.checked)bag.add(id)
-   openPanel('bag')
+   for(const id of selected){
+     bag.add(id)
+     portions[id]=3
+   }
+   flavour=kind
  }
  $('toCafe').onclick=()=>travel(sites[6].arrival)
- $('toGrass').onclick=()=>travel([34,17.3,-.26,-.16])
  const nearby=()=>!!spot&&hypot(spot.x-player.x,spot.z-player.z)<2.9
  function refresh(){
    if(!bag.size){putAway();return}
@@ -82,7 +63,8 @@ export function outings(T,{view,world,plants,player,sites,travel,notice,closePan
      refresh()
      closePanel()
      sit()
-     notice('Open your bag to have a bite or pack it away.')
+     notes.mark('picnic')
+     notice('Tap a treat on the blanket, or choose one in your bag.')
      return
    }
    $('bagInfo').textContent='This spot is a little tight. Try level grass, or use the lake shortcut below.'
@@ -103,22 +85,34 @@ export function outings(T,{view,world,plants,player,sites,travel,notice,closePan
    $('toGrass').onclick=()=>travel(spot?[...spot.seat,spot.yaw,-.45]:[34,17.3,-.26,-.16])
    for(const [id,name,art,label] of wares){
      if(!bag.has(id))continue
-     const el=row('div',name,art)
+     const title=id==='coffee'?({black:'Black coffee',milk:'Café latte',rose:'Rose latte'})[flavour]:name
+     const el=row('div',title,art)
      if(label&&(!spot||nearby())){
        const b=document.createElement('button')
        b.className='link'
-       b.textContent=label
-       b.onclick=()=>{
-         bag.delete(id)
-         if(spot)refresh()
-         closePanel()
-         notice({bread:'A crisp crust and a warm, soft middle.',lemonade:'Cold lemonade, with a little mint.',fruit:'A ripe peach, still warm from the sun.'}[id])
-       }
+       b.textContent=({bread:'Bite',fruit:'Bite',lemonade:'Sip'})[id]||label
+       b.textContent+=' · '+portions[id]
+       b.onclick=()=>serve(id)
        el.append(b)
      }
      $('provisions').append(el)
    }
  }
- return {order,show,nearby,sit}
+ function serve(id){
+   if(!bag.has(id)||!wares.find(w=>w[0]===id)?.[3])return false
+   closePanel()
+   taste(id,portions[id],flavour)
+   return true
+ }
+ function consume(id,n){
+   portions[id]=n
+   if(!n)bag.delete(id)
+   if(spot)refresh()
+ }
+ function tap(x,y){
+   if(!nearby()||!player.sitting)return false
+   return serve(spread.pick(x,y,view.camera))
+ }
+ return {show,nearby,sit,pack,consume,spread,tap,bag,get flavour(){return flavour}}
 }
 

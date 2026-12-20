@@ -1,0 +1,57 @@
+.portrait{display:block;background:url(PORTRAITS) 0 0/300% 200%;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 0 0 1px #43240e20}
+#trail{padding:2px;border-color:#fff7ddaa}
+#chat{position:absolute;top:calc(var(--margin) + 60px);left:var(--margin);width:min(378px,91vw);border:1px solid #fffae7b3;display:grid;grid-template-columns:78px auto;gap:13px;align-items:center;padding:13px 24px 13px 13px;background:linear-gradient(125deg,#fff9e9,#f6ead5 80%);border-radius:18px;box-shadow:0 8px 35px #140f0438;color:#383621;animation:arrive .38s ease-out}
+#chat .portrait{height:auto;aspect-ratio:1;border:2px solid #fff9e5;box-shadow:0 2px 7px #28160236}
+#chat h3{font:500 24px/1.1 Garden,Georgia,serif;margin:0 0 4px;color:#89412d;letter-spacing:-.02em}
+#chat h3 small{display:inline-block;font:10px GardenSans,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#785a3f;margin-left:9px}
+#chat p{font-size:14px;line-height:1.4}
+#dismiss{position:absolute;right:0;top:0;width:33px;height:33px;color:#72563e}
+#dismiss svg{width:16px;height:16px}
+#replies{display:flex;gap:12px;flex-wrap:wrap}
+#replies button{font-size:13px;text-decoration:underline;text-underline-offset:4px;color:#903f28;padding:8px 0 4px}
+#replies button:hover{color:#241c0c}
+#notes .row{width:100%;text-align:left;gap:11px;padding:12px 2px}
+#notes .row:hover{color:#944426}
+#notes .row .portrait{width:48px;height:48px;flex-shrink:0}
+#notes .row strong{display:block;font:500 22px/1.15 Garden,serif}
+#notes .row small{font-size:13px;line-height:1.35}
+#notes .row b{margin-left:auto;white-space:nowrap}
+#notes .row:disabled{opacity:.7;cursor:default}
+#notebook .spread{margin-top:10px;font-size:14px}
+#hud.busy :is(#actions,#stick,#tools,#guide,#place){display:none}
+#playbar{position:absolute;bottom:max(24px,5%);left:50%;width:max-content;max-width:96vw;transform:translateX(-50%);text-align:center}
+#cue{display:block;font-size:14px;line-height:1.4;color:#fffaec;text-shadow:0 1px 4px #171308,0 0 12px #271706,0 1px 17px #211504;background:#272213b0;backdrop-filter:blur(12px);padding:8px 17px;border-radius:26px;width:fit-content;margin:0 auto 9px}
+#cue:empty{display:none}
+#choices{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+#choices button,#counter button{background:#282414db;backdrop-filter:blur(12px);color:var(--ivory);padding:11px 18px;border-radius:32px;border:1px solid #fffad675;font-size:14px;min-height:43px;white-space:nowrap}
+#choices button:first-child,#choices button:hover,#counter button[aria-pressed=true],#counter button:hover{background:var(--ivory);color:#3f3d1e}
+#choices button:first-child kbd{border-color:#76613d80}
+#counter{position:absolute;inset:0}
+#counter button{position:absolute;transform:translate(-50%,0);min-height:36px;padding:7px 12px;font-size:13px;transition:color .15s,background .15s}
+#counter button[aria-pressed=true]::before{content:'✓ ';color:#586333}
+#hud.busy #toast{bottom:calc(6% + 112px)}
+#world.playable{cursor:pointer}
+#world.cares{cursor:grab}
+#world.cares:active{cursor:grabbing}
+@keyframes arrive{from{opacity:0;transform:translateY(7px)}}
+@media (prefers-reduced-motion:reduce){#chat{animation:none}}
+@media(max-width:720px),(max-height:550px){
+ #chat{left:15px;top:calc(var(--margin) + 48px);grid-template-columns:55px auto;padding:10px 23px 10px 10px;gap:10px;border-radius:15px;width:min(338px,calc(100vw - 30px))}
+ #chat h3{font-size:21px;margin-bottom:2px}
+ #chat h3 small{font-size:9px}
+ #chat p,#replies button,#cue{font-size:13px}
+ #choices button{font-size:13px;padding:9px 13px}
+ #counter button{font-size:12px;padding:6px 10px}
+ #playbar{bottom:max(17px,env(safe-area-inset-bottom))}
+ #notes .row strong{font-size:20px}
+ #place{max-width:calc(100vw - 246px);font-size:21px}
+}
+@media(max-height:550px){
+ #hud.busy #chat{display:none}
+ #chat{top:12px;max-width:45vw}
+ #hud.busy #toast{display:none}
+ #hud:has(#chat:not([hidden])) #place{display:none}
+ #playbar{bottom:8px}
+ #cue{padding:5px 14px;margin-bottom:5px}
+ #choices button{min-height:36px;padding:7px 11px}
+}

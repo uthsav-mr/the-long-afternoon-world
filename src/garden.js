@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {fieldNotes} from './guides.js'
+import {activities} from './play.js'
 import {makeKite} from './kite.js'
 import {makeCanoe} from './canoe.js'
 import {createActors} from './actors.js'
@@ -26,13 +28,13 @@ let muted=false,playing=false,hidden=false,page='',fading=false
 let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const player={x:0,z:24.85,yaw:0,pitch:.067,sitting:false}
 const sites=[
- {name:'Rose Walk',x:0,z:16,r:3,arrival:[0,18.7,0,.09],action:'Shake the roses',prints:[13,5,1]},
+ {name:'Rose Walk',x:0,z:16,r:3,arrival:[0,18.7,0,.09],action:'Brush the roses',prints:[13,5,1]},
  {name:'Tea Terrace',x:0,z:-9.5,r:3.6,arrival:[0,-6.45,0,-.064],action:'Sit down for tea',prints:[12,14,8]},
  {name:'Bell Court',x:-19,z:-6,r:4.2,arrival:[-19,-2.18,0,.22],action:'Play the wind chimes',prints:[2,4]},
  {name:'Poppy Hill',x:-18,z:15,r:4.2,arrival:[-18,16.8,.26,.18],action:'Call the butterflies',prints:[11,6,7]},
  {name:'Maple Falls',x:20,z:5,r:3.15,arrival:[20,4.45,0,-.035],action:'Skip a stone',prints:[9]},
  {name:'Lantern Grove',x:19,z:15,r:3.55,arrival:[19,17.96,0,.07],action:'Sit with the fireflies',prints:[10,3]},
- {name:'Picnic Café',x:9,z:16,r:4.55,arrival:[9,19.93,0,-.158],action:'Choose a picnic'},
+ {name:'Picnic Café',x:9,z:16,r:4.55,arrival:[9,19.93,0,-.158],action:'Browse the café'},
  {name:'Willow Lake',x:39,z:14.6,r:3.05,arrival:[39,17,0,-.13],action:'Sit by the water'},
  {name:'Kite Hill',x:-31,z:14,r:4.5,arrival:[-31,14,1.57,.19],action:'Fly a kite'},
  {name:'Canoe',x:44,z:13,r:3.25,arrival:[44,14.6,0,-.32],action:'Take the canoe'}
@@ -88,7 +90,9 @@ async function run(){
  const actors=await createActors(T,view.scene,world)
  const moments=makeMoments({canvas,view,player,location:()=>canoe.active?'Willow Lake':sites[locationId]?.name||'The Long Afternoon',travel,notice,openPanel,closePanel,extra:()=>[returnPoint?[returnPoint.x,returnPoint.z]:null,canoe.active,kite.active,third]})
  const free=()=>!player.sitting&&!canoe.active&&!kite.active&&!keysOpen
- const picnic=outings(T,{view,world,plants,player,sites,travel,notice,openPanel,closePanel,free,rest})
+ const notes=fieldNotes({sites,travel,visit,openPanel,closePanel,touch})
+ const picnic=outings(T,{view,world,plants,player,sites,travel,notice,openPanel,closePanel,free,rest,notes,taste:(...args)=>play.taste(...args)})
+ const play=activities({view,world,plants,player,actors,picnic,notes,touch,release,openPanel,notice,remember})
  let third=true,looking=false,deerName='',nearestAnimal=null,seat=benches[1],helm=0,stroking=0
  let lastAnimal=''
  function store(){
@@ -160,7 +164,10 @@ async function run(){
  function pet(){
    const a=nearestAnimal
    if(!a||page||fading)return
+   if(a.rig.stroke){play.care(a);return}
    const msg=actors.pet(a)
+   if(a.species==='fox')notes.say('watch',1,'He always stops to listen before he moves. Let’s give him the path and watch which way he goes.',[],true,7)
+   if(a.species==='hare')notes.say('watch',1,'Look at those ears! If you want to find the others, check the long grass between the poppies and Kite Hill.',[],true,7)
    if(a===actors.deer&&!deerName){
      $('deerName').value=deerName
      $('deerIntro').textContent=deerName?deerName+' comes closer when you sit quietly. You can change the name here.':'Give this deer a name to remember it by. Sit quietly by the lake and it may come over.'
@@ -193,7 +200,7 @@ async function run(){
  let meadowTime=-34
  let walking=0,phase=0,clock=0,last=performance.now(),zoom=false
  let joyX=0,joyZ=0,stickId=null,drag=null,near=-1,returnPoint=null,keysOpen=false,noteCount=0
- let orientation=null,lastPrompt=null,centers=[],nextMap=0,albumSite=0,frameId=0,windLift=-30
+ let orientation=null,lastPrompt=null,centers=[],nextMap=0,albumSite=0,frameId=0
  let speedX=0,speedZ=0,followDistance=null
  let eyeY=world.floor(player.x,player.z)+1.45
  let scale=1,frames=0,elapsed=0,lastFriends=''
@@ -303,7 +310,8 @@ async function run(){
    player.sitting=true
    if(i===1){
      player.x=2*s;player.z=-9.46
-     resetView(s*(PI-.93),-.19)
+     orientation=null
+     player.yaw=s*(PI-.78);player.pitch=-.13
    }else{
      player.x=19+2.17*s;player.z=15
      resetView(s*1.44,.085)
@@ -318,8 +326,8 @@ async function run(){
    if(player.sitting){stand();prompt();return}
    if(picnic.nearby()){picnic.sit();prompt();return}
    if(near<0){if(nearestAnimal)pet();return}
-   if(near===6){openPanel('cafe');return}
-   if(near===7){rest(...seat,-.065)}
+   if(near===6){play.shop();return}
+   if(near===7){rest(...seat,-.065);notes.mark('lake')}
    if(near===8){
      actors.cancelCall();release();Object.assign(player,{x:-31,z:14});resetView(PI/2,.44);kite.launch()
      notice(touch?'Steer with the stick or drag the sky.':'Steer with A and D, or drag the sky.')
@@ -328,8 +336,9 @@ async function run(){
      actors.cancelCall();release();Object.assign(player,{yaw:.31,pitch:-.055});orientation=null;canoe.launch(player)
      notice(touch?'Use the stick to paddle. Let go to drift.':'Paddle with W A S D. Let go to drift.')
    }
-   if(near===0){air.petals();windLift=time.value}
+   if(near===0){play.arch();return}
    if(near===1||near===5)sit(near)
+   if(near===1){remember(1);play.taste('tea');return}
    if(near===2){setKeys(true);return}
    if(near===3){meadowTime=time.value;resetView(Math.atan2(player.x+18,player.z-15),.21);air.butterflies()}
    if(near===4){resetView(Math.atan2(player.x-20,player.z+2),-.098);flow.skip()}
@@ -348,7 +357,7 @@ async function run(){
    const a=visiting&&hypot(visiting.x-player.x,visiting.z-player.z)<3.26?visiting:actors.nearest(null,player.x,player.z)
    nearestAnimal=!keysOpen&&!canoe.active&&!kite.active&&a&&hypot(player.x-a.x,player.z-a.z)<3.26?a:null
    const label=!nearestAnimal?'':a===actors.deer?(deerName?'Visit '+deerName:'Name the deer'):
-     ({dog:actors.following?'Ask dog to stay':'Walk with dog',cat:'Pet the cat',deer:'Greet deer',fox:'Watch fox',hare:'Watch rabbit'})[a.species]
+     ({dog:'Pet Biscuit',cat:'Pet Pip',deer:'Greet deer',fox:'Watch fox',hare:'Watch rabbit'})[a.species]
    if(label!==lastAnimal){
      lastAnimal=label
      $('pet').hidden=!label
@@ -359,6 +368,7 @@ async function run(){
  }
  function travel(arrival,sitting=false){
    if(fading)return
+   play.end();notes.hide()
    fading=true
    actors.cancelCall();visiting=null
    clearTimeout(toastTimer);$('toast').style.opacity=0
@@ -382,6 +392,11 @@ async function run(){
      followDistance=null
      $('veil').style.opacity=0
      fading=false
+     near=-1;nearestAnimal=null
+     if(notes.party){
+       if(arrival===sites[7].arrival){rest(...benches[1],-.065)}
+       else notes.party=false
+     }
    },335)
  }
  function look(dx,dy){
@@ -393,15 +408,35 @@ async function run(){
  canvas.onpointerdown=e=>{
    if(hidden&&touch){hidden=false;updateHUD();return}
    if(!playing||page||drag||fading)return
+   if(play.active){play.down(e);return}
    canvas.setPointerCapture(e.pointerId)
-   drag={id:e.pointerId,x:e.clientX,y:e.clientY}
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY}
  }
  canvas.onpointermove=e=>{
+   if(play.active){play.move(e);return}
    if(e.pointerId!==drag?.id)return
    look(e.clientX-drag.x,e.clientY-drag.y)
    drag.x=e.clientX;drag.y=e.clientY
  }
- canvas.onlostpointercapture=e=>{if(e.pointerId===drag?.id)drag=null}
+ canvas.onpointerup=e=>{
+   play.up(e)
+   if(e.pointerId!==drag?.id||hypot(e.clientX-drag.startX,e.clientY-drag.startY)>7)return
+   if(picnic.tap(e.clientX,e.clientY))return
+   if(keysOpen||canoe.active||kite.active)return
+   const ray=new T.Raycaster()
+   ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera)
+   for(const a of actors.animals){
+     if(hypot(a.x-player.x,a.z-player.z)<4.6&&ray.intersectObject(a.rig.root,true).length){
+       nearestAnimal=a;pet();return
+     }
+   }
+   if(player.sitting)return
+   if(near===0||near===6){
+     const hit=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,0,1),-16),new T.Vector3())
+     if(hit&&abs(hit.x-sites[near].x)<2.33&&hit.y<world.floor(sites[near].x,16)+4.45)interact()
+   }
+ }
+ canvas.onlostpointercapture=e=>{play.up(e);if(e.pointerId===drag?.id)drag=null}
  function joystick(e){
    const box=$('stick').getBoundingClientRect()
    const dx=e.clientX-box.left-box.width/2,dy=e.clientY-box.top-box.height/2
@@ -465,9 +500,9 @@ async function run(){
  function simulate(dt){
    clock+=dt
    time.value+=dt*(reduced?.52:1)
-   if(playing&&!page&&!fading)walk(dt)
+   if(playing&&!page&&!fading&&!play.active)walk(dt)
    else walking=0
-   const gust=.43+.17*sin(.58*time.value)+.12*sin(1.08*time.value)+.24*clamp(1-(time.value-windLift)/3)
+   const gust=.43+.17*sin(.58*time.value)+.12*sin(1.08*time.value)
    breeze.value=reduced?.07:gust
    canoe.update(dt,time.value,player,stroking,helm)
    kite.update(dt,time.value,breeze.value,player,helm)
@@ -478,7 +513,7 @@ async function run(){
    focus.value=lower*.27
    const y=canoe.active?waterY+.93:world.floor(x,z)+offset
    animalView=max(0,animalView-dt)
-   const follow=third&&playing&&free()&&!zoom&&!animalView&&lower<.05
+   const follow=third&&playing&&!play.active&&free()&&!zoom&&!animalView&&lower<.05
    let reach=0,camPitch=pitch
    const shoulder=.215*min(1,camera.aspect)
    if(follow){
@@ -514,6 +549,8 @@ async function run(){
      peers.update(player)
      sound.update({shore:ease(17,8,lake(x,z)),fall:ease(16,4,hypot(x-20,z+9)),pan:clamp(((20-x)*cos(yaw)+(z+9)*sin(yaw))/12,-1,1),wind:gust,steps:walking,night:ease(9,1,hypot(19-x,15-z))*.73})
    }
+   play.update(page||fading?0:dt,reduced)
+   if(playing&&!fading&&!page)notes.update(dt,near,play.active,nearestAnimal)
    air.update();flow()
  }
  function tick(now){
@@ -521,7 +558,7 @@ async function run(){
    last=now
    const dt=clamp(delta,0,.09)
    simulate(dt)
-   if(playing&&!page&&(player.sitting||canoe.active)&&!walking&&!helm&&!stroking&&!drag&&now>atRest)document.body.classList.add('still')
+   if(playing&&!page&&!play.active&&$('chat').hidden&&(player.sitting||canoe.active)&&!walking&&!helm&&!stroking&&!drag&&now>atRest)document.body.classList.add('still')
    if(!page||now>=nextMap){
      if(page==='mapPage')centers=drawMap($('map'),sites,player,peers.list,actors.animals)
      if(page==='friends')friends()
@@ -540,11 +577,12 @@ async function run(){
  function openPanel(name){
    if(!playing||fading)return
    if(page===name){closePanel();return}
+   play.end()
    release()
    page=name
    $('dialog').hidden=false
    for(const el of document.querySelectorAll('#panel > section'))el.hidden=el.id!==page
-   for(const b of document.querySelectorAll('#tabs button[data-page]'))b.classList.toggle('active',b.dataset.page===(['moments','viewer'].includes(page)?'album':page==='cafe'?'bag':page))
+   for(const b of document.querySelectorAll('#tabs button[data-page]'))b.classList.toggle('active',b.dataset.page===(['moments','viewer'].includes(page)?'album':page))
    $('panel').scrollTop=0
    if(page==='mapPage'){
      centers=drawMap($('map'),sites,player,peers.list,actors.animals)
@@ -554,7 +592,7 @@ async function run(){
    if(page==='album')album()
    if(page==='moments')moments.show()
    if(page==='bag')picnic.show()
-   if(page==='cafe')picnic.order()
+   if(page==='notebook')notes.show()
    if(page==='friends'){lastFriends='';friends()}
    updateHUD()
    $('close').focus({preventScroll:true})
@@ -643,7 +681,7 @@ async function run(){
    closePanel();peers.wave();notice('You sent a flash of light.')
  }
  const bindings=touch?[['Walk','Left stick'],['Look around','Drag the view'],['Interact','Tap the prompt']]:[
-   ['Walk','W A S D'],['Look around','Drag the view'],['Turn and walk','Arrow keys'],['Walk faster','Hold Shift'],['Interact or stand','E'],['Look closer','Hold Space'],['Character / picnic bag','C / B'],['Greet animal / wave','F / Q'],['Map / album / keep a moment','M / J / K'],['Photo / hide controls','P / H'],['Mute sound','V'],['Menu or back','Esc']
+   ['Field notes / guide tips','G'],['Walk','W A S D'],['Look around','Drag the view'],['Turn and walk','Arrow keys'],['Walk faster','Hold Shift'],['Interact or stand','E'],['Look closer','Hold Space'],['Character / picnic bag','C / B'],['Greet animal / wave','F / Q'],['Map / album / keep a moment','M / J / K'],['Photo / hide controls','P / H'],['Mute sound','V'],['Menu or back','Esc']
  ]
  for(const [action,key] of bindings){
    const el=document.createElement('div')
@@ -678,6 +716,7 @@ async function run(){
    if(!muted)sound.start()
    document.body.classList.add('playing')
    updateHUD()
+   notes.start()
    setTimeout(()=>$('guide').style.opacity=0,8600)
  }
  addEventListener('keydown',e=>{
@@ -685,6 +724,7 @@ async function run(){
    if(e.ctrlKey||e.altKey||e.metaKey)return
    if(k==='Escape'){
      if(page)closePanel()
+     else if(play.active)play.key(k)
      else if(kite.active)interact()
      else if(keysOpen)setKeys(false)
      else if(hidden){hidden=false;updateHUD()}
@@ -701,6 +741,13 @@ async function run(){
    if(k==='KeyJ'&&!e.repeat){openPanel('album');return}
    if(page){
      if(page==='viewer'&&['ArrowRight','ArrowLeft'].includes(k))showPrint(k==='ArrowRight'?1:-1)
+     return
+   }
+   if(k==='KeyG'&&!e.repeat){openPanel('notebook');return}
+   if(play.active){
+     if(k==='Enter'&&document.activeElement?.tagName==='BUTTON')return
+     if(k==='Space'||k.startsWith('Arrow')||k==='Enter')e.preventDefault()
+     if(!e.repeat)play.key(k)
      return
    }
    if(k==='Space'||k.startsWith('Arrow'))e.preventDefault()

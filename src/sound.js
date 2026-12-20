@@ -223,5 +223,31 @@
     }
   }
 
-  window.gardenSound = { levels, start, mute, update, chime, splash };
+  let nextCue=0
+  function cue(type, strength=1) {
+    if(!context||muted||context.currentTime<nextCue)return
+    const t=context.currentTime,level=Math.min(strength,1)
+    nextCue=t+.095
+    if(type==='rose'||type==='fur'){
+      const leaves=type==='rose'
+      const out=stereo(rand(-.24,.24),master)
+      rustle(out,t,pink,leaves?1550:560,(leaves?.13:.075)*level,.04,leaves?.62:.33)
+      if(leaves)rustle(out,t+.12,pink,3400,.075*level,.08,.46)
+    }else if(type==='cat'){
+      for(let i=0;i<21;i++)tone(master,t+i*.043,[93,82],.025,.016,.064)
+    }else if(type==='pour'||type==='sip'){
+      rustle(master,t,pink,850,.075,.03,.31)
+      for(let j=0;j<5;j++){
+        const hz=rand(245,500)+level*325
+        tone(master,t+j*.041,[hz,hz*1.32],.013,.012,.071)
+      }
+    }else if(type==='bite'){
+      for(let i=0;i<6;i++)rustle(master,t+i*.025,white,rand(630,3500),.03,.007,.08)
+    }else{
+      const hz=type==='catch'?880:type==='pack'?310:610
+      tone(air,t,[hz,hz*.997],.043,.009,.46)
+      tone(air,t+.043,[hz*1.5],.021,.014,.52)
+    }
+  }
+  window.gardenSound = { levels, start, mute, update, chime, splash, cue };
 })();

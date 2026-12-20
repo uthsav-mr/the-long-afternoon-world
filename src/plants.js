@@ -3,6 +3,7 @@ import {sin,cos,PI,tau,abs,max,min,hypot,height,path,clearing,lake,rand,pick,cla
 export function nursery({scene,textures,time,breeze,mobile}){
  const cells=new Map(),trunks=[]
  const blanket={value:new T.Vector4(500,500,1,0)}
+ const shake={value:new T.Vector4(0,0,0,0)}
  const mats=['flowers','trees','hedge','hedge'].map((key,i)=>{
    const grass=i===3
    const m=new T.MeshLambertMaterial({map:textures[key],side:T.DoubleSide,alphaTest:.38,vertexColors:true})
@@ -10,12 +11,17 @@ export function nursery({scene,textures,time,breeze,mobile}){
    m.onBeforeCompile=s=>{
      s.uniforms.time=time
      s.uniforms.breeze=breeze
-     // Only the breeze moves the plants. Roots and heights stay fixed in world space.
+     s.uniforms.shake=shake
+     s.vertexShader='uniform vec4 shake;\n'+s.vertexShader
+     // Local arch flex is independent of player distance. The roots stay fixed.
      s.vertexShader='attribute float bend;uniform float time,breeze;\n'+s.vertexShader.replace('#include <begin_vertex>',`
        vec3 transformed=position;
        float gust=sin(.62*position.x+.37*position.z-1.82*time)+.54*sin(1.63*position.x-2.23*time+.22*position.y);
        transformed.x+=bend*(breeze+.25)*(.46+gust);
        transformed.z+=bend*.51*cos(position.z*1.76-time*1.8);
+       vec3 offset=position-vec3(shake.xy,16.);
+       float flex=max(0.,1.-dot(offset,offset)*.24)*bend;
+       transformed.xz+=shake.zw*flex;
      `)
      if(grass){
        // Only mask blades directly under a laid blanket, never the surrounding beds.
@@ -215,5 +221,5 @@ export function nursery({scene,textures,time,breeze,mobile}){
  function coverGrass(x=500,z=500,yaw=0){
    blanket.value.set(x,z,cos(yaw),sin(yaw))
  }
- return {clump,garden,finish,trunks,coverGrass}
+ return {clump,garden,finish,trunks,coverGrass,shake}
 }

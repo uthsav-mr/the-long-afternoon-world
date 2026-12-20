@@ -251,14 +251,21 @@ export function makePet(T, species) {
   paint(plume,tailShape,(x,y,z)=>color(coat).lerp(color(chest),cat?0:sat(-y*5)))
   const tail=mesh(plume)
   tail.position.set(0,.49,-.362)
-  let t=0,phase=0,stride=0,attention=0
+  let t=0,phase=0,stride=0,attention=0,lean=0,side=0,warmth=0
+  function stroke(dx){
+    warmth=1
+    side=Math.max(-1,Math.min(1,dx))
+  }
   function update(dt,moving,happy){
     t+=dt
     stride+=(sat(moving)-stride)*(1-Math.exp(-12*dt))
     attention+=((happy?1:0)-attention)*(1-Math.exp(-6*dt))
     phase+=dt*(cat?12.1:10.1)*(.66+.34*stride)
     const bob=.004*sin(2.4*t)+stride*.011*sin(2*phase)
-    bodyMesh.position.y=bob
+    warmth*=Math.exp(-1.55*dt)
+    lean+=(warmth-lean)*(1-Math.exp(-10*dt))
+    bodyMesh.position.y=bob+lean*(cat?.04:-.022)
+    bodyMesh.rotation.x=lean*(cat?.067:.095)
     bodyMesh.scale.x=1+.014*sin(t*3.2)
     for(const leg of legs)step(leg,phase,stride,bob)
     head.position.y=headY+bob*.75
@@ -266,17 +273,25 @@ export function makePet(T, species) {
       (.24*sin(.82*t)+.08*sin(2.55*t))*(1-stride*.75)*(1-.86*attention),
       attention*.14*sin(t*1.53))
     eyeMesh.scale.y=1-.94*max(0,1-Math.abs((t+.7)%4.72-2.36)/.104)
-    if(lowerJaw)lowerJaw.rotation.x=.024+.081*stride+.105*attention+.019*sin(t*6)
+    head.position.y+=lean*(cat?.052:-.035)
+    head.rotation.z+=lean*side*.54
+    head.rotation.y-=lean*side*.32
+    head.rotation.x-=lean*(cat?.48:.24)
+    eyeMesh.scale.y*=1-Math.min(.93,lean*1.42)
+    if(lowerJaw)lowerJaw.rotation.x=.024+.081*stride+.105*attention+.019*sin(t*6)+.21*lean
     for(let i=0;i<2;i++){
       const ear=earMeshes[i],s=sides[i]
       ear.rotation.z=s*(cat?-.08+.15*attention:.032+stride*(.078+.064*sin(2*phase+i)))
       ear.rotation.y=cat?.19*sin(t*1.7+i*2)+.32*max(0,sin(t*2.8+i))**17:.09*s*stride*sin(phase)
+      ear.rotation.z+=s*lean*(.37+.15*sin(t*15))
     }
     tail.position.y=.49+bob
     tail.rotation.y=cat?.25*sin(1.8*t):(.14+.26*stride)*sin(4*t)+.74*attention*sin(9*t)
     tail.rotation.z=cat?.23*sin(1.55*t)+attention*.13*sin(3.7*t):.06*sin(2*t)
-    tail.rotation.x=cat?.06*sin(t*1.91):-.26+.31*stride+.56*attention+.076*sin(t*2.42)
+    tail.rotation.x=(cat?.06*sin(t*1.91):-.26+.31*stride+.56*attention+.076*sin(t*2.42))+lean*.46
+    tail.rotation.y+=lean*(cat?.46:.67)*sin(t*(cat?4:13))
   }
   update(0,0,false)
-  return {root,update}
+  function mouth(out){return head.localToWorld(out.set(0,-.077,.203))}
+  return {root,update,stroke,mouth}
 }

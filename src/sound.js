@@ -2,7 +2,8 @@
   'use strict';
 
   let context, master, air, pink, white, falls, canopy, bank, birds;
-  const levels={birds: .58, water: .26, breeze: .49, steps: .37};
+  const levels={birds: .58, water: .26, breeze: .49, steps: .37, music: .3};
+  let music, musicFadesAt=0;
   let muted = true;
   let nextStep = 0, nextMix = 0;
   let foot = 1;
@@ -110,6 +111,20 @@
     source.start();
   }
 
+  // The master is already joined at a quiet point. Keep the complete 120 s
+  // period, including the attack across the downbeat, on the audio clock.
+  async function willowLight() {
+    if(!window.SCORE)return;
+    const data=await (await fetch('data:audio/mpeg;base64,'+window.SCORE)).arrayBuffer();
+    const source=context.createBufferSource();
+    source.buffer=await context.decodeAudioData(data);
+    source.loop=true;
+    source.loopStart=0;
+    source.loopEnd=Math.min(120,source.buffer.duration);
+    source.connect(music);
+    source.start();
+  }
+
   function fade() {
     master.gain.setTargetAtTime(muted || document.hidden ? 0 : 0.85, context.currentTime, 0.09);
   }
@@ -125,6 +140,8 @@
       canopy = [-1,1].map(side=>layer(pink,.92+side*.04,side*.74,140,1050,.003,master));
       birds=gain(0,master);
       bank=gain(0,master);
+      music=gain(0,master);
+      willowLight().catch(()=>console.warn('Willow Light could not be decoded. Garden sounds remain available.'));
       field('birds',birds,335,5800);
       field('water',bank,110,2500);
       const waterfallPosition=stereo(0,master);
@@ -177,6 +194,8 @@
     const t=context.currentTime;
     if(t<nextMix)return;
     nextMix=t+.06;
+    const bells=t<musicFadesAt;
+    music.gain.setTargetAtTime(levels.music*(bells?.15:.35),t,bells?.18:.84);
     falls.volume.setTargetAtTime(levels.water*fall*fall,t,.67);
     if(falls.pan)falls.pan.setTargetAtTime(pan*.58,t,.45);
     bank.gain.setTargetAtTime(levels.water*shore*.79,t,1.1);
@@ -197,6 +216,7 @@
 
   function chime(index) {
     if (!context || muted) return;
+    musicFadesAt=context.currentTime+3.2;
     const pitch = [523.25, 587.33, 659.26, 784, 880, 1046.5][index] || 523.25;
     const t = context.currentTime;
     const output = stereo(rand(-0.23, 0.23), air);

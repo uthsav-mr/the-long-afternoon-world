@@ -28,3 +28,5 @@ The optional activities and unlimited refills draw on [Project Horseshoe’s rep
 The arch bends where the player brushes it, strokes affect the animal’s posture, and letting go of the pot stops the pour. These decisions follow [research on the connection between actions and feedback](https://people.csail.mit.edu/dkao/pdf/3613904.3642656.pdf). For the branch motion, see [Ryan Juckett on damped springs](https://www.ryanjuckett.com/damped-springs/).
 
 The guide portraits were created with built-in ImageGen. See [the original prompt](src/guides-prompt.txt) and [portrait sheet](src/guides.png).
+
+[Willow Light](src/willow-light.mp3) is the two-minute instrumental loop in Sound & play. It was generated once with ElevenLabs Music v2.5 (generation `1ddjzvBInoT3Jb4IKhMo`), then balanced and joined for continuous playback. Its slider is independent of the four nature and movement controls. The music eases down automatically when you play the bells.

@@ -107,7 +107,7 @@ async function run(){
  }catch{}
  $('dragStyle').value=looking?'look':'grab'
  $('dragStyle').onchange=()=>{looking=$('dragStyle').value==='look';store()}
- for(const [id,label] of Object.entries({birds:'Garden birds',water:'Water',breeze:'Breeze',steps:'Footsteps'})){
+ for(const [id,label] of Object.entries({music:'Willow Light · Music',birds:'Garden birds',water:'Water',breeze:'Breeze',steps:'Footsteps'})){
    const slider=document.createElement('label')
    slider.className='row';slider.textContent=label
    const range=document.createElement('input')

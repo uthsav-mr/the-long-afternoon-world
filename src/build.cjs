@@ -16,7 +16,9 @@ async function build() {
   const code = [read('sound.js'), read('peers.js'), bundle.outputFiles[0].text]
     .join('\n;\n').replace(/<\/script/gi, '<\\/script')
   const portraits = await require('sharp')('guides.png').resize(768).webp({quality:91}).toBuffer()
+  const music = fs.readFileSync('willow-light.mp3').toString('base64')
   const html = read('index.html')
+    .replace('/* SCORE */', () => 'window.SCORE="' + music + '";')
     .replace('/* GUIDES */', () => read('guides.css').replace('PORTRAITS', 'data:image/webp;base64,' + portraits.toString('base64')))
     .replace('/* DATA */', () => 'window.ART=' + read('assets.json') + ';window.NATURE=' + read('nature.json') + ';window.ACTORS=' + read('actors.json') + ';')
     .replace('/* CODE */', () => code)

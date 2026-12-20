@@ -90,7 +90,8 @@ async function run(){
  const actors=await createActors(T,view.scene,world)
  const moments=makeMoments({canvas,view,player,location:()=>canoe.active?'Willow Lake':sites[locationId]?.name||'The Long Afternoon',travel,notice,openPanel,closePanel,extra:()=>[returnPoint?[returnPoint.x,returnPoint.z]:null,canoe.active,kite.active,third]})
  const free=()=>!player.sitting&&!canoe.active&&!kite.active&&!keysOpen
- const notes=fieldNotes({sites,travel,visit,openPanel,closePanel,touch})
+ const wildlife={dog:'Dog',deer:'Roe deer',hare:'Rabbits',cat:'Cat',fox:'Fox'}
+ const notes=fieldNotes({sites,wildlife,travel,visit,openPanel,closePanel,touch,hasFood:()=>picnic.bag.size>0})
  const picnic=outings(T,{view,world,plants,player,sites,travel,notice,openPanel,closePanel,free,rest,notes,taste:(...args)=>play.taste(...args)})
  const play=activities({view,world,plants,player,actors,picnic,notes,touch,release,openPanel,notice,remember})
  let third=true,looking=false,deerName='',nearestAnimal=null,seat=benches[1],helm=0,stroking=0
@@ -134,7 +135,6 @@ async function run(){
  $('snap').onclick=()=>moments.capture()
  $('hideTools').onclick=()=>{closePanel();hidden=true;updateHUD()}
  document.querySelector('[data-page="friends"]').hidden=!location.search.includes('garden=')
- const wildlife={dog:'Dog',deer:'Roe deer',hare:'Rabbits',cat:'Cat',fox:'Fox'}
  function viewpoint(x,z,distance,preferred=0){
    for(const radius of [distance,distance*.7,1.2,.75]){
      for(let i=0;i<16;i++){
@@ -165,9 +165,10 @@ async function run(){
    const a=nearestAnimal
    if(!a||page||fading)return
    if(a.rig.stroke){play.care(a);return}
+   notes.hide()
    const msg=actors.pet(a)
-   if(a.species==='fox')notes.say('watch',1,'He always stops to listen before he moves. Let’s give him the path and watch which way he goes.',[],true,7)
-   if(a.species==='hare')notes.say('watch',1,'Look at those ears! If you want to find the others, check the long grass between the poppies and Kite Hill.',[],true,7)
+   if(a.species==='fox')notes.say('watch','See how he stops to listen? Let’s give him the path.',[],7)
+   if(a.species==='hare')notes.say('watch','Look for more ears in the grass below Kite Hill.',[],7)
    if(a===actors.deer&&!deerName){
      $('deerName').value=deerName
      $('deerIntro').textContent=deerName?deerName+' comes closer when you sit quietly. You can change the name here.':'Give this deer a name to remember it by. Sit quietly by the lake and it may come over.'
@@ -368,7 +369,7 @@ async function run(){
  }
  function travel(arrival,sitting=false){
    if(fading)return
-   play.end();notes.hide()
+   play.end();notes.depart(arrival)
    fading=true
    actors.cancelCall();visiting=null
    clearTimeout(toastTimer);$('toast').style.opacity=0
@@ -550,7 +551,7 @@ async function run(){
      sound.update({shore:ease(17,8,lake(x,z)),fall:ease(16,4,hypot(x-20,z+9)),pan:clamp(((20-x)*cos(yaw)+(z+9)*sin(yaw))/12,-1,1),wind:gust,steps:walking,night:ease(9,1,hypot(19-x,15-z))*.73})
    }
    play.update(page||fading?0:dt,reduced)
-   if(playing&&!fading&&!page)notes.update(dt,near,play.active,nearestAnimal)
+   if(playing&&!fading&&!page)notes.update(dt,near,play.active,nearestAnimal,!free(),visiting)
    air.update();flow()
  }
  function tick(now){
@@ -560,7 +561,7 @@ async function run(){
    simulate(dt)
    if(playing&&!page&&!play.active&&$('chat').hidden&&(player.sitting||canoe.active)&&!walking&&!helm&&!stroking&&!drag&&now>atRest)document.body.classList.add('still')
    if(!page||now>=nextMap){
-     if(page==='mapPage')centers=drawMap($('map'),sites,player,peers.list,actors.animals)
+     if(page==='mapPage')centers=drawMap($('map'),sites,player,peers.list,actors.animals,notes.target)
      if(page==='friends')friends()
      view.render()
      nextMap=now+230
@@ -585,7 +586,7 @@ async function run(){
    for(const b of document.querySelectorAll('#tabs button[data-page]'))b.classList.toggle('active',b.dataset.page===(['moments','viewer'].includes(page)?'album':page))
    $('panel').scrollTop=0
    if(page==='mapPage'){
-     centers=drawMap($('map'),sites,player,peers.list,actors.animals)
+     centers=drawMap($('map'),sites,player,peers.list,actors.animals,notes.target)
      $('familiar').hidden=!deerName||canoe.active||kite.active
      $('callDeer').textContent='Call '+deerName
    }

@@ -112,7 +112,6 @@ export function activities({view,world,plants,player,actors,picnic,notes,touch,r
     catchCount=brushed=0
     cue('Brush the arch, then tap a falling petal to catch it.')
     buttons(['E','Stir the roses',wave],['F','Catch',()=>{if(!catchOne(undefined,undefined,true))wave()}],['Esc','Done',end])
-    notes.say('arch',0,'Sweep from either side. The faster you brush, the farther the petals fly. Can you catch one?',[],false,6)
   }
   function stroke(side){
     if(clock-lastAction<.21)return
@@ -139,8 +138,7 @@ export function activities({view,world,plants,player,actors,picnic,notes,touch,r
     pet=a;strokes=0
     actors.greet(pet,4)
     const dog=pet===actors.dog
-    notes.say('care',1,dog?'Biscuit loves a good ear rub. Try three slow strokes, then ask him to walk with you.':'Pip takes a moment to trust you. Try three slow strokes across her head.',[],false,8)
-    cue('Stroke '+(dog?'Biscuit':'Pip')+' by dragging across '+(dog?'his':'her')+' fur.')
+    cue('Stroke '+(dog?'Biscuit':'Pip')+' three times by dragging across '+(dog?'his':'her')+' fur.')
     patButtons()
     if(dog){
       const b=document.createElement('button')
@@ -193,7 +191,7 @@ export function activities({view,world,plants,player,actors,picnic,notes,touch,r
     else selected.add(id)
     gardenSound.cue('pack')
     stockButtons()
-    if(id==='coffee'&&selected.has(id))notes.say('beans',2,notes.has('rose')?'You brought a petal! Pack your bag to start a rose latte.':'Pack your bag to brew. For my special rose latte, catch a petal at Rose Walk.',[],true,6)
+    if(id==='coffee'&&selected.has(id))cue(notes.has('rose')?'Choose “Pack & brew”, then “Rose latte”.':'Choose “Pack & brew” to make your coffee.')
   }
   function shop(again=false){
     begin('shop')
@@ -206,7 +204,6 @@ export function activities({view,world,plants,player,actors,picnic,notes,touch,r
       kind=picnic.flavour
     }
     for(const it of shelf)it.amount=selected.has(it.id)?1:0
-    notes.say('shop',2,'Tap something on the counter to tuck it in your bag. Tap its name to put it back. I’ll brew the coffee with you.',[],false,9)
     stockButtons()
   }
   function brew(){
@@ -229,7 +226,6 @@ export function activities({view,world,plants,player,actors,picnic,notes,touch,r
       buttons(...opts,['Esc','Back',()=>shop(true)])
     }
     pourButtons()
-    notes.say('brew',2,notes.has('rose')?'Pick your favourite. I’ll add the foam as you pour.':'Try black coffee or milk. A petal from Rose Walk unlocks my rose latte.',[],false,6)
   }
   function checkout(){
     const coffee=selected.has('coffee')
@@ -239,7 +235,7 @@ export function activities({view,world,plants,player,actors,picnic,notes,touch,r
     end()
     if(coffee){
       taste('coffee',3,kind)
-      if(!notes.mark('coffee')&&!notes.has('lake'))notes.say('cup',2,'Your coffee travels with you. Tuck it away, head to Willow Lake, then open the basket to take a sip.',[],true,9)
+      notes.mark('coffee')
     }else openPanel('bag')
   }
   function taste(id,left=3,flavour='black'){
@@ -322,7 +318,7 @@ export function activities({view,world,plants,player,actors,picnic,notes,touch,r
     wind.update(dt,reduced)
     if(notes.party&&player.sitting&&abs(player.x-39)<.3){
       notes.party=false;wind.celebrate()
-      notes.say('party',0,'A little of Rose Walk, all the way out here. Thank you for keeping us company.',[],true,6)
+      notes.say('party','A little of Rose Walk, all the way out here.',[],6)
     }
     const aspect=camera.aspect
     if(mode==='fetch')fetch.update(dt,aim,cue,fetched)

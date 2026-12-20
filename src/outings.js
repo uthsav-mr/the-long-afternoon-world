@@ -82,7 +82,10 @@ export function outings(T,{view,world,plants,player,sites,travel,notice,closePan
    $('lay').onclick=unpack
    $('toGrass').hidden=!bag.size
    $('toGrass').textContent=spot?'Return to picnic':'Find a spot by the lake'
-   $('toGrass').onclick=()=>travel(spot?[...spot.seat,spot.yaw,-.45]:[34,17.3,-.26,-.16])
+   $('toGrass').onclick=()=>{
+     travel(spot?[...spot.seat,spot.yaw,-.45]:[34,17.3,-.26,-.16])
+     if(!spot)notes.picnicSpot()
+   }
    for(const [id,name,art,label] of wares){
      if(!bag.has(id))continue
      const title=id==='coffee'?({black:'Black coffee',milk:'Café latte',rose:'Rose latte'})[flavour]:name

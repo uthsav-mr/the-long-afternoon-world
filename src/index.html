@@ -131,7 +131,7 @@ kbd{font:12px GardenSans,Arial,sans-serif;border:1px solid #fffae495;background:
 <section id="hud" hidden>
   <div id="place" class="serif"></div>
   <nav>
-    <button class="round" id="trail" title="Field notes (G)" aria-label="Field notes"><span class="portrait"></span></button>
+    <button class="round" id="trail" title="Field notes (G)" aria-label="Field notes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5z"/></svg></button>
     <button class="round" id="atlas" title="Map (M)" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg></button>
     <button class="round" id="book" title="Photo album (J)" aria-label="Photo album"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M5 17h15M8 7h1m2 0h5M8 21v-4"/></svg></button>
     <button class="round" id="menu" title="Controls and sound (Esc)" aria-label="Controls and sound"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button>
@@ -146,7 +146,7 @@ kbd{font:12px GardenSans,Arial,sans-serif;border:1px solid #fffae495;background:
   <div id="stick"><i id="nub"></i></div>
   <aside id="chat" hidden>
     <span class="portrait"></span>
-    <div><h3></h3><p aria-live="polite"></p><div id="replies"></div></div>
+    <div><h3>Kit</h3><p aria-live="polite"></p><div id="replies"></div></div>
     <button aria-label="Dismiss guide" id="dismiss"><svg viewBox="0 0 24 24"><path d="M6 6l12 12m0-12L6 18"/></svg></button>
   </aside>
   <div id="counter" hidden></div>
@@ -157,14 +157,14 @@ kbd{font:12px GardenSans,Arial,sans-serif;border:1px solid #fffae495;background:
 <div id="dialog" class="dialog" role="dialog" aria-label="Garden guide" aria-modal="true" hidden>
  <div id="panel">
   <div id="tabs"><button data-page="mapPage">Map</button><button data-page="album">Album</button><button data-page="bag">Picnic</button><button data-page="controls">Controls</button><button hidden data-page="friends">Friends</button><button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg></button></div>
-  <section id="mapPage"><canvas id="map" width="1200" height="1000" aria-label="Garden map"></canvas><p class="hint">Choose a place on the map or visit an animal.</p><div id="wild"></div><div id="familiar" hidden><button class="link" id="callDeer"></button><button class="link" id="rename">Change name</button></div></section>
+  <section id="mapPage"><button id="mapPick" hidden></button><canvas id="map" width="1200" height="1000" aria-label="Garden map"></canvas><p class="hint">Choose a place on the map or visit an animal.</p><div id="wild"></div><div id="familiar" hidden><button class="link" id="callDeer"></button><button class="link" id="rename">Change name</button></div></section>
   <section id="album"><div class="spread"><h2>Garden prints</h2><button data-page="moments" class="link">My moments</button></div><div id="prints"></div><p class="hint" id="albumHint"></p></section>
   <section id="viewer"><img alt="" id="photo"><h2 id="caption"></h2><div id="paging"><button aria-label="Previous print" id="prev">←</button><span id="count"></span><button aria-label="Next print" id="next">→</button></div><button class="link" id="backToAlbum">All prints</button></section>
   <section id="moments"></section>
   <section class="sheet" id="notebook">
     <span class="cap">RarePark &nbsp; / &nbsp; Field notes</span><h2>A little <em>detour</em></h2>
     <div id="notes"></div>
-    <div class="spread"><button class="link" id="tour">Meet your guides</button><button class="link" id="quiet"></button></div>
+    <div class="spread"><button class="link" id="tour">Walk with Kit</button><button class="link" id="quiet"></button></div>
   </section>
   <section class="sheet" id="bag"><h2>Your <em>picnic</em></h2>
     <p id="bagInfo"></p><div id="provisions"></div>
@@ -180,7 +180,7 @@ kbd{font:12px GardenSans,Arial,sans-serif;border:1px solid #fffae495;background:
    <div id="mix"></div>
    <div class="row"><label for="dragStyle">Drag direction</label><select id="dragStyle"><option value="grab">Move scenery</option><option value="look">Turn camera</option></select></div>
    <div class="row"><button class="link" id="toggleView">Show character</button><button class="link" id="hideTools">Hide controls</button></div>
-   <div class="row"><button class="link" data-page="notebook">Field notes &amp; guides</button></div>
+   <div class="row"><button class="link" data-page="notebook">Field notes &amp; tips</button></div>
    <div id="bindings"></div>
    <div class="row"><button class="link" id="save">Save a photo</button><button class="link" id="fullscreen">Full screen</button></div>
    <div class="row"><button class="link" id="motion">Reduce motion</button><button class="link" id="home">Return to entrance</button></div>

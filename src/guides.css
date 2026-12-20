@@ -1,18 +1,24 @@
-.portrait{display:block;background:url(PORTRAITS) 0 0/300% 200%;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 0 0 1px #43240e20}
-#trail{padding:2px;border-color:#fff7ddaa}
-#chat{position:absolute;top:calc(var(--margin) + 60px);left:var(--margin);width:min(378px,91vw);border:1px solid #fffae7b3;display:grid;grid-template-columns:78px auto;gap:13px;align-items:center;padding:13px 24px 13px 13px;background:linear-gradient(125deg,#fff9e9,#f6ead5 80%);border-radius:18px;box-shadow:0 8px 35px #140f0438;color:#383621;animation:arrive .38s ease-out}
-#chat .portrait{height:auto;aspect-ratio:1;border:2px solid #fff9e5;box-shadow:0 2px 7px #28160236}
-#chat h3{font:500 24px/1.1 Garden,Georgia,serif;margin:0 0 4px;color:#89412d;letter-spacing:-.02em}
-#chat h3 small{display:inline-block;font:10px GardenSans,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#785a3f;margin-left:9px}
-#chat p{font-size:14px;line-height:1.4}
-#dismiss{position:absolute;right:0;top:0;width:33px;height:33px;color:#72563e}
+#map{margin-inline:auto}
+#atlas.suggested{border-color:#ffedbc;box-shadow:0 0 0 3px #ffedbc35;background:#3b4026cc;color:var(--ivory)}
+#mapPick{display:block;margin:10px auto 0;padding:8px 18px;font-size:14px;border-radius:24px;background:#4d5831;color:var(--ivory)}
+#mapPick:hover{background:#6a4029}
+#wild button.suggested{border-color:#a04222;box-shadow:inset 0 0 0 1px #a04222}
+#chat{position:absolute;top:calc(var(--margin) + 60px);left:var(--margin);width:min(367px,91vw);border:1px solid #fffae742;display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:start;padding:15px 24px 13px 15px;background:#1f241bd9;backdrop-filter:blur(18px);border-radius:14px;box-shadow:0 8px 30px #140f042b;color:var(--ivory);animation:arrive .38s ease-out;pointer-events:auto}
+#chat .portrait{display:block;background:url(KIT_PHOTO) center/cover;width:100%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 1px #fff6e055}
+#chat h3{font:500 25px/1 Garden,Georgia,serif;margin:0 0 5px;letter-spacing:-.015em}
+#chat p{font-size:14px;line-height:1.45}
+#dismiss{position:absolute;right:0;top:0;width:36px;height:36px;color:#fff7e1bb}
 #dismiss svg{width:16px;height:16px}
-#replies{display:flex;gap:12px;flex-wrap:wrap}
-#replies button{font-size:13px;text-decoration:underline;text-underline-offset:4px;color:#903f28;padding:8px 0 4px}
-#replies button:hover{color:#241c0c}
-#notes .row{width:100%;text-align:left;gap:11px;padding:12px 2px}
+#dismiss:hover{color:white}
+#replies{display:flex;gap:15px;flex-wrap:wrap}
+#replies:not(:empty){margin-top:9px}
+#replies button{font-size:13px;color:#fff6e0db;min-height:34px}
+#replies button:first-child{border-radius:24px;color:#282c1c;background:var(--ivory);padding:6px 14px}
+#replies button:first-child:hover{background:#ffdfaf}
+#replies button+button:hover{text-decoration:underline;text-underline-offset:4px}
+#notes .row{width:100%;text-align:left;gap:14px;padding:12px 2px}
 #notes .row:hover{color:#944426}
-#notes .row .portrait{width:48px;height:48px;flex-shrink:0}
+#notes .number{font:italic 18px Georgia,serif;color:#805639}
 #notes .row strong{display:block;font:500 22px/1.15 Garden,serif}
 #notes .row small{font-size:13px;line-height:1.35}
 #notes .row b{margin-left:auto;white-space:nowrap}
@@ -38,7 +44,8 @@
 @media(max-width:720px),(max-height:550px){
  #chat{left:15px;top:calc(var(--margin) + 48px);grid-template-columns:55px auto;padding:10px 23px 10px 10px;gap:10px;border-radius:15px;width:min(338px,calc(100vw - 30px))}
  #chat h3{font-size:21px;margin-bottom:2px}
- #chat h3 small{font-size:9px}
+ #replies{gap:10px}
+ #replies button:first-child{padding:6px 12px}
  #chat p,#replies button,#cue{font-size:13px}
  #choices button{font-size:13px;padding:9px 13px}
  #counter button{font-size:12px;padding:6px 10px}
@@ -46,9 +53,12 @@
  #notes .row strong{font-size:20px}
  #place{max-width:calc(100vw - 246px);font-size:21px}
 }
-@media(max-height:550px){
+@media(max-height:550px) and (min-width:580px){
  #hud.busy #chat{display:none}
- #chat{top:12px;max-width:45vw}
+ #chat{top:12px;max-width:min(47vw,calc(100vw - 280px))}
+ #chat .portrait{width:46px}
+ #chat{grid-template-columns:46px 1fr}
+ #hud:has(#chat:not([hidden])) #guide{display:none}
  #hud.busy #toast{display:none}
  #hud:has(#chat:not([hidden])) #place{display:none}
  #playbar{bottom:8px}

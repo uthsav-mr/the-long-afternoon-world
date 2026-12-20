@@ -430,11 +430,20 @@ function paintGarden(sites) {
   return {surface,centers}
 }
 
-export function drawMap(canvas,sites,player,guests=[],animals=[]) {
+export function drawMap(canvas,sites,player,guests=[],animals=[],target=null) {
   if(!charts.has(canvas))charts.set(canvas,paintGarden(sites))
   const {surface,centers}=charts.get(canvas)
   const c=canvas.getContext('2d')
   c.drawImage(surface,0,0)
+  if(Number.isInteger(target)){
+    const {x,y,hitWidth}=centers[target]
+    c.save()
+    c.beginPath()
+    c.ellipse(x,y,hitWidth+9,34,-.04,0,tau)
+    c.lineWidth=10;c.strokeStyle=paper;c.stroke()
+    c.lineWidth=5;c.strokeStyle='#ac4327';c.stroke()
+    c.restore()
+  }
   for(const a of animals) {
     c.save()
     const px=X(a.x),py=Y(a.z)
